@@ -387,22 +387,23 @@ func TestTheInterfaceSavesChangedRates(t *testing.T) {
 	call(t, srv, "POST", "/api/sample", nil, nil)
 
 	next := consignment.DefaultRates()
-	next.GTAForwardWithITC = 1800
+	next.GTAForwardWithITC = 2000
 
 	var state statePayload
 	if code := call(t, srv, "PUT", "/api/rates", next, &state); code != http.StatusOK {
 		t.Fatalf("PUT /api/rates = %d", code)
 	}
-	if state.Rates.GTAForwardWithITC != 1800 {
+	if state.Rates.GTAForwardWithITC != 2000 {
 		t.Errorf("the rate came back as %s", state.Rates.GTAForwardWithITC)
 	}
 
-	// And it is reflected in the published constants and in a note's figure.
+	// It is reflected in the published constants at once, and in a note already
+	// made only when its tax is worked out again.
 	found := false
 	for _, c := range state.Constants {
 		if c.Name == "RateGTAForwardWithITCDefault" {
 			found = true
-			if c.Value != "18%" {
+			if c.Value != "20%" {
 				t.Errorf("the published constant says %q", c.Value)
 			}
 		}
@@ -413,8 +414,12 @@ func TestTheInterfaceSavesChangedRates(t *testing.T) {
 
 	var note notePayload
 	call(t, srv, "GET", "/api/note?number=BLR/0003", nil, &note)
-	if note.Tax.Rate != 1800 {
-		t.Errorf("the note's tax rate is %s, want the register's changed 18%%", note.Tax.Rate)
+	if note.Tax.Rate != 1800 || !note.Tax.Stale {
+		t.Errorf("the note's tax rate is %s (stale %v), want the 18%% it was saved with", note.Tax.Rate, note.Tax.Stale)
+	}
+	call(t, srv, "POST", "/api/note/tax?number=BLR/0003", nil, &note)
+	if note.Tax.Rate != 2000 || note.Tax.Stale {
+		t.Errorf("worked out again the rate is %s (stale %v), want the register's 20%%", note.Tax.Rate, note.Tax.Stale)
 	}
 }
 

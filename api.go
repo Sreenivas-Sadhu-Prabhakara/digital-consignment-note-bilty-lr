@@ -30,6 +30,7 @@ func (a *api) routes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/note", a.putNote)
 	mux.HandleFunc("GET /api/note", a.getNote)
 	mux.HandleFunc("POST /api/note/status", a.postStatus)
+	mux.HandleFunc("POST /api/note/tax", a.postTax)
 	mux.HandleFunc("POST /api/note/delivery", a.postDelivery)
 	mux.HandleFunc("POST /api/note/cancel", a.postCancel)
 	mux.HandleFunc("POST /api/note/renumber", a.postRenumber)
@@ -106,6 +107,9 @@ type statePayload struct {
 	Reference reference                 `json:"reference"`
 	Constants []consignment.ConstantRef `json:"constants"`
 	DataFile  string                    `json:"dataFile"`
+
+	// Outdated is the saved figures that are no longer the law.
+	Outdated []consignment.OutdatedFigure `json:"outdated"`
 }
 
 // getState answers with the whole register.
@@ -134,6 +138,7 @@ func (a *api) state() statePayload {
 		Reference: referenceData(),
 		Constants: consignment.Constants(data.Rates),
 		DataFile:  a.store.path,
+		Outdated:  data.Rates.Outdated(),
 	}
 }
 
@@ -268,6 +273,21 @@ func (a *api) postStatus(w http.ResponseWriter, r *http.Request) {
 	}
 
 	saved, err := a.store.setStatus(number, to)
+	if err != nil {
+		writeProblem(w, http.StatusConflict, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, a.notePayload(saved, a.store.snapshot()))
+}
+
+// postTax works a note's tax out again on the register's figures now.
+func (a *api) postTax(w http.ResponseWriter, r *http.Request) {
+	number, err := numberFrom(r)
+	if err != nil {
+		writeProblem(w, http.StatusBadRequest, err)
+		return
+	}
+	saved, err := a.store.reworkTax(number)
 	if err != nil {
 		writeProblem(w, http.StatusConflict, err)
 		return

@@ -1,0 +1,745 @@
+{
+  "version": 1,
+  "carrier": {
+    "name": "Sahyadri Roadlines",
+    "address": "1 Yard",
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "pin": "560022",
+    "gstin": "",
+    "pan": "",
+    "phone": "",
+    "terms": ""
+  },
+  "books": [
+    {
+      "series": "BLR",
+      "label": "Bengaluru",
+      "seqWidth": 4,
+      "startAt": 1
+    }
+  ],
+  "rates": {
+    "recipientReverseCharge": 500,
+    "gtaForwardNoItc": 500,
+    "gtaForwardWithItc": 1200,
+    "applyConsignmentExemption": true,
+    "exemptSingleCarriageGross": 150000
+  },
+  "notes": [
+    {
+      "number": {
+        "series": "BLR",
+        "seq": 1
+      },
+      "date": "2025-09-21",
+      "status": "booked",
+      "from": "Bengaluru",
+      "to": "Hubballi",
+      "consignor": {
+        "name": "A Traders",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "560053",
+        "gstin": "29AAACS1234J1ZF",
+        "phone": ""
+      },
+      "consignee": {
+        "name": "B Stores",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "580030",
+        "gstin": "29AAFCM4567K1ZW",
+        "phone": ""
+      },
+      "billTo": {
+        "name": "",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "",
+        "gstin": "",
+        "phone": ""
+      },
+      "goods": [
+        {
+          "description": "Pipes",
+          "packages": 10,
+          "packing": "Bundles",
+          "actualGrams": 1000000
+        }
+      ],
+      "privateMark": "",
+      "consignorInvoiceNo": "",
+      "declaredValuePaise": 0,
+      "valueDeclaredByName": "",
+      "terms": {
+        "basis": "paid",
+        "billedToName": ""
+      },
+      "charges": {
+        "basis": "lumpsum",
+        "ratePaise": 0,
+        "minimumChargedGrams": 0,
+        "freightOverridden": true,
+        "freightOverridePaise": 1000000,
+        "loadingPaise": 0,
+        "unloadingPaise": 0,
+        "doorDeliveryPaise": 0,
+        "detentionPaise": 0,
+        "otherPaise": 0,
+        "otherLabel": "",
+        "advancePaise": 0
+      },
+      "vehicle": {
+        "number": "KA25C4471",
+        "kind": "",
+        "owner": ""
+      },
+      "driver": {
+        "name": "",
+        "licenceNo": "",
+        "phone": ""
+      },
+      "tax": {
+        "position": "gta-forward-with-itc",
+        "reason": "",
+        "recipientClass": "",
+        "rateOverride": 0
+      },
+      "eWayBillNumber": "",
+      "transitDays": 0,
+      "delivery": {
+        "date": "",
+        "receiverName": "",
+        "receiverRole": "",
+        "packagesReceived": 0,
+        "packagesCounted": false,
+        "condition": "good-order",
+        "remarks": "",
+        "freightCollectedPaise": 0,
+        "idShown": ""
+      },
+      "cancellation": {
+        "date": "",
+        "reason": "",
+        "by": ""
+      },
+      "remarks": ""
+    },
+    {
+      "number": {
+        "series": "BLR",
+        "seq": 2
+      },
+      "date": "2025-09-22",
+      "status": "in-transit",
+      "from": "Bengaluru",
+      "to": "Hubballi",
+      "consignor": {
+        "name": "A Traders",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "560053",
+        "gstin": "29AAACS1234J1ZF",
+        "phone": ""
+      },
+      "consignee": {
+        "name": "B Stores",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "580030",
+        "gstin": "29AAFCM4567K1ZW",
+        "phone": ""
+      },
+      "billTo": {
+        "name": "",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "",
+        "gstin": "",
+        "phone": ""
+      },
+      "goods": [
+        {
+          "description": "Pipes",
+          "packages": 10,
+          "packing": "Bundles",
+          "actualGrams": 1000000
+        }
+      ],
+      "privateMark": "",
+      "consignorInvoiceNo": "",
+      "declaredValuePaise": 0,
+      "valueDeclaredByName": "",
+      "terms": {
+        "basis": "paid",
+        "billedToName": ""
+      },
+      "charges": {
+        "basis": "lumpsum",
+        "ratePaise": 0,
+        "minimumChargedGrams": 0,
+        "freightOverridden": true,
+        "freightOverridePaise": 1000000,
+        "loadingPaise": 0,
+        "unloadingPaise": 0,
+        "doorDeliveryPaise": 0,
+        "detentionPaise": 0,
+        "otherPaise": 0,
+        "otherLabel": "",
+        "advancePaise": 0
+      },
+      "vehicle": {
+        "number": "KA25C4471",
+        "kind": "",
+        "owner": ""
+      },
+      "driver": {
+        "name": "",
+        "licenceNo": "",
+        "phone": ""
+      },
+      "tax": {
+        "position": "gta-forward-with-itc",
+        "reason": "",
+        "recipientClass": "",
+        "rateOverride": 0
+      },
+      "eWayBillNumber": "",
+      "transitDays": 0,
+      "delivery": {
+        "date": "",
+        "receiverName": "",
+        "receiverRole": "",
+        "packagesReceived": 0,
+        "packagesCounted": false,
+        "condition": "good-order",
+        "remarks": "",
+        "freightCollectedPaise": 0,
+        "idShown": ""
+      },
+      "cancellation": {
+        "date": "",
+        "reason": "",
+        "by": ""
+      },
+      "remarks": ""
+    },
+    {
+      "number": {
+        "series": "BLR",
+        "seq": 3
+      },
+      "date": "2026-11-20",
+      "status": "booked",
+      "from": "Bengaluru",
+      "to": "Hubballi",
+      "consignor": {
+        "name": "A Traders",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "560053",
+        "gstin": "29AAACS1234J1ZF",
+        "phone": ""
+      },
+      "consignee": {
+        "name": "B Stores",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "580030",
+        "gstin": "29AAFCM4567K1ZW",
+        "phone": ""
+      },
+      "billTo": {
+        "name": "",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "",
+        "gstin": "",
+        "phone": ""
+      },
+      "goods": [
+        {
+          "description": "Pipes",
+          "packages": 10,
+          "packing": "Bundles",
+          "actualGrams": 1000000
+        }
+      ],
+      "privateMark": "",
+      "consignorInvoiceNo": "",
+      "declaredValuePaise": 0,
+      "valueDeclaredByName": "",
+      "terms": {
+        "basis": "paid",
+        "billedToName": ""
+      },
+      "charges": {
+        "basis": "lumpsum",
+        "ratePaise": 0,
+        "minimumChargedGrams": 0,
+        "freightOverridden": true,
+        "freightOverridePaise": 1000000,
+        "loadingPaise": 0,
+        "unloadingPaise": 0,
+        "doorDeliveryPaise": 0,
+        "detentionPaise": 0,
+        "otherPaise": 0,
+        "otherLabel": "",
+        "advancePaise": 0
+      },
+      "vehicle": {
+        "number": "KA25C4471",
+        "kind": "",
+        "owner": ""
+      },
+      "driver": {
+        "name": "",
+        "licenceNo": "",
+        "phone": ""
+      },
+      "tax": {
+        "position": "gta-forward-with-itc",
+        "reason": "",
+        "recipientClass": "",
+        "rateOverride": 0
+      },
+      "eWayBillNumber": "",
+      "transitDays": 0,
+      "delivery": {
+        "date": "",
+        "receiverName": "",
+        "receiverRole": "",
+        "packagesReceived": 0,
+        "packagesCounted": false,
+        "condition": "good-order",
+        "remarks": "",
+        "freightCollectedPaise": 0,
+        "idShown": ""
+      },
+      "cancellation": {
+        "date": "",
+        "reason": "",
+        "by": ""
+      },
+      "remarks": ""
+    },
+    {
+      "number": {
+        "series": "BLR",
+        "seq": 4
+      },
+      "date": "2026-11-21",
+      "status": "booked",
+      "from": "Bengaluru",
+      "to": "Hubballi",
+      "consignor": {
+        "name": "A Traders",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "560053",
+        "gstin": "29AAACS1234J1ZF",
+        "phone": ""
+      },
+      "consignee": {
+        "name": "B Stores",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "580030",
+        "gstin": "29AAFCM4567K1ZW",
+        "phone": ""
+      },
+      "billTo": {
+        "name": "",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "",
+        "gstin": "",
+        "phone": ""
+      },
+      "goods": [
+        {
+          "description": "Pipes",
+          "packages": 10,
+          "packing": "Bundles",
+          "actualGrams": 1000000
+        }
+      ],
+      "privateMark": "",
+      "consignorInvoiceNo": "",
+      "declaredValuePaise": 0,
+      "valueDeclaredByName": "",
+      "terms": {
+        "basis": "paid",
+        "billedToName": ""
+      },
+      "charges": {
+        "basis": "lumpsum",
+        "ratePaise": 0,
+        "minimumChargedGrams": 0,
+        "freightOverridden": true,
+        "freightOverridePaise": 1000000,
+        "loadingPaise": 0,
+        "unloadingPaise": 0,
+        "doorDeliveryPaise": 0,
+        "detentionPaise": 0,
+        "otherPaise": 0,
+        "otherLabel": "",
+        "advancePaise": 0
+      },
+      "vehicle": {
+        "number": "KA25C4471",
+        "kind": "",
+        "owner": ""
+      },
+      "driver": {
+        "name": "",
+        "licenceNo": "",
+        "phone": ""
+      },
+      "tax": {
+        "position": "recipient-reverse-charge",
+        "reason": "",
+        "recipientClass": "",
+        "rateOverride": 0
+      },
+      "eWayBillNumber": "",
+      "transitDays": 0,
+      "delivery": {
+        "date": "",
+        "receiverName": "",
+        "receiverRole": "",
+        "packagesReceived": 0,
+        "packagesCounted": false,
+        "condition": "good-order",
+        "remarks": "",
+        "freightCollectedPaise": 0,
+        "idShown": ""
+      },
+      "cancellation": {
+        "date": "",
+        "reason": "",
+        "by": ""
+      },
+      "remarks": ""
+    },
+    {
+      "number": {
+        "series": "BLR",
+        "seq": 5
+      },
+      "date": "2026-11-22",
+      "status": "booked",
+      "from": "Bengaluru",
+      "to": "Hubballi",
+      "consignor": {
+        "name": "A Traders",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "560053",
+        "gstin": "29AAACS1234J1ZF",
+        "phone": ""
+      },
+      "consignee": {
+        "name": "B Stores",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "580030",
+        "gstin": "29AAFCM4567K1ZW",
+        "phone": ""
+      },
+      "billTo": {
+        "name": "",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "",
+        "gstin": "",
+        "phone": ""
+      },
+      "goods": [
+        {
+          "description": "Pipes",
+          "packages": 10,
+          "packing": "Bundles",
+          "actualGrams": 1000000
+        }
+      ],
+      "privateMark": "",
+      "consignorInvoiceNo": "",
+      "declaredValuePaise": 0,
+      "valueDeclaredByName": "",
+      "terms": {
+        "basis": "paid",
+        "billedToName": ""
+      },
+      "charges": {
+        "basis": "lumpsum",
+        "ratePaise": 0,
+        "minimumChargedGrams": 0,
+        "freightOverridden": true,
+        "freightOverridePaise": 1000000,
+        "loadingPaise": 0,
+        "unloadingPaise": 0,
+        "doorDeliveryPaise": 0,
+        "detentionPaise": 0,
+        "otherPaise": 0,
+        "otherLabel": "",
+        "advancePaise": 0
+      },
+      "vehicle": {
+        "number": "KA25C4471",
+        "kind": "",
+        "owner": ""
+      },
+      "driver": {
+        "name": "",
+        "licenceNo": "",
+        "phone": ""
+      },
+      "tax": {
+        "position": "gta-forward-with-itc",
+        "reason": "",
+        "recipientClass": "",
+        "rateOverride": 1800
+      },
+      "eWayBillNumber": "",
+      "transitDays": 0,
+      "delivery": {
+        "date": "",
+        "receiverName": "",
+        "receiverRole": "",
+        "packagesReceived": 0,
+        "packagesCounted": false,
+        "condition": "good-order",
+        "remarks": "",
+        "freightCollectedPaise": 0,
+        "idShown": ""
+      },
+      "cancellation": {
+        "date": "",
+        "reason": "",
+        "by": ""
+      },
+      "remarks": ""
+    },
+    {
+      "number": {
+        "series": "BLR",
+        "seq": 6
+      },
+      "date": "2026-11-23",
+      "status": "booked",
+      "from": "Bengaluru",
+      "to": "Hubballi",
+      "consignor": {
+        "name": "A Traders",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "560053",
+        "gstin": "29AAACS1234J1ZF",
+        "phone": ""
+      },
+      "consignee": {
+        "name": "B Stores",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "580030",
+        "gstin": "29AAFCM4567K1ZW",
+        "phone": ""
+      },
+      "billTo": {
+        "name": "",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "",
+        "gstin": "",
+        "phone": ""
+      },
+      "goods": [
+        {
+          "description": "Pipes",
+          "packages": 10,
+          "packing": "Bundles",
+          "actualGrams": 1000000
+        }
+      ],
+      "privateMark": "",
+      "consignorInvoiceNo": "",
+      "declaredValuePaise": 0,
+      "valueDeclaredByName": "",
+      "terms": {
+        "basis": "paid",
+        "billedToName": ""
+      },
+      "charges": {
+        "basis": "lumpsum",
+        "ratePaise": 0,
+        "minimumChargedGrams": 0,
+        "freightOverridden": true,
+        "freightOverridePaise": 1000000,
+        "loadingPaise": 0,
+        "unloadingPaise": 0,
+        "doorDeliveryPaise": 0,
+        "detentionPaise": 0,
+        "otherPaise": 0,
+        "otherLabel": "",
+        "advancePaise": 0
+      },
+      "vehicle": {
+        "number": "KA25C4471",
+        "kind": "",
+        "owner": ""
+      },
+      "driver": {
+        "name": "",
+        "licenceNo": "",
+        "phone": ""
+      },
+      "tax": {
+        "position": "unstated",
+        "reason": "",
+        "recipientClass": "",
+        "rateOverride": 0
+      },
+      "eWayBillNumber": "",
+      "transitDays": 0,
+      "delivery": {
+        "date": "",
+        "receiverName": "",
+        "receiverRole": "",
+        "packagesReceived": 0,
+        "packagesCounted": false,
+        "condition": "good-order",
+        "remarks": "",
+        "freightCollectedPaise": 0,
+        "idShown": ""
+      },
+      "cancellation": {
+        "date": "",
+        "reason": "",
+        "by": ""
+      },
+      "remarks": ""
+    },
+    {
+      "number": {
+        "series": "BLR",
+        "seq": 7
+      },
+      "date": "2026-10-05",
+      "status": "booked",
+      "from": "Bengaluru",
+      "to": "Hubballi",
+      "consignor": {
+        "name": "A Traders",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "560053",
+        "gstin": "29AAACS1234J1ZF",
+        "phone": ""
+      },
+      "consignee": {
+        "name": "B Stores",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "580030",
+        "gstin": "29AAFCM4567K1ZW",
+        "phone": ""
+      },
+      "billTo": {
+        "name": "",
+        "address": "",
+        "city": "",
+        "state": "",
+        "pin": "",
+        "gstin": "",
+        "phone": ""
+      },
+      "goods": [
+        {
+          "description": "Pipes",
+          "packages": 10,
+          "packing": "Bundles",
+          "actualGrams": 1000000
+        }
+      ],
+      "privateMark": "",
+      "consignorInvoiceNo": "",
+      "declaredValuePaise": 0,
+      "valueDeclaredByName": "",
+      "terms": {
+        "basis": "paid",
+        "billedToName": ""
+      },
+      "charges": {
+        "basis": "lumpsum",
+        "ratePaise": 0,
+        "minimumChargedGrams": 0,
+        "freightOverridden": true,
+        "freightOverridePaise": 120000,
+        "loadingPaise": 0,
+        "unloadingPaise": 0,
+        "doorDeliveryPaise": 0,
+        "detentionPaise": 0,
+        "otherPaise": 0,
+        "otherLabel": "",
+        "advancePaise": 0
+      },
+      "vehicle": {
+        "number": "KA25C4471",
+        "kind": "",
+        "owner": ""
+      },
+      "driver": {
+        "name": "",
+        "licenceNo": "",
+        "phone": ""
+      },
+      "tax": {
+        "position": "recipient-reverse-charge",
+        "reason": "",
+        "recipientClass": "",
+        "rateOverride": 0
+      },
+      "eWayBillNumber": "",
+      "transitDays": 0,
+      "delivery": {
+        "date": "",
+        "receiverName": "",
+        "receiverRole": "",
+        "packagesReceived": 0,
+        "packagesCounted": false,
+        "condition": "good-order",
+        "remarks": "",
+        "freightCollectedPaise": 0,
+        "idShown": ""
+      },
+      "cancellation": {
+        "date": "",
+        "reason": "",
+        "by": ""
+      },
+      "remarks": ""
+    }
+  ]
+}

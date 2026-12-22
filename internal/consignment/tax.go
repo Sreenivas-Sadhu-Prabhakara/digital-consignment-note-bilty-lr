@@ -3,6 +3,7 @@ package consignment
 import (
 	"fmt"
 	"strings"
+	"time"
 )
 
 // The tax position on a road carriage, and why this tool will not decide it for
@@ -59,31 +60,45 @@ const (
 	RateGTAForwardNoITCDefault Pct = 500 // 5.00%
 
 	// RateGTAForwardWithITCDefault is the rate commonly applied where the
-	// agency has elected to pay the tax itself and takes input tax credit.
+	// agency has elected to pay the tax itself and takes input tax credit, on
+	// notes dated from forwardWithITCFrom.
 	//
 	// Reference: Notification No. 11/2017-Central Tax (Rate) dated 28 June
-	// 2017, as amended. INDICATIVE — confirm before relying on it.
-	RateGTAForwardWithITCDefault Pct = 1200 // 12.00%
+	// 2017, as amended; GST Council FAQ, September 2025, question 60:
+	// https://gstcouncil.gov.in/sites/default/files/2025-09/faq.pdf
+	// INDICATIVE — confirm before relying on it.
+	RateGTAForwardWithITCDefault Pct = 1800 // 18.00%
+
+	// RateGTAForwardWithITCBefore is the same rate up to the day before. A note
+	// with an earlier date still uses it.
+	RateGTAForwardWithITCBefore Pct = 1200 // 12.00%
 )
 
-// The small-consignment exemption figures this build carries. They are NOT
-// applied by default, because the entries they came from have been amended and
-// this tool will not assert that an exemption is available to you.
+// forwardWithITCFrom is the first day of RateGTAForwardWithITCDefault, and
+// smallLoadsEnded the first day without the small-consignment exemptions.
+var (
+	forwardWithITCFrom = MustDate(2025, time.September, 22)
+	smallLoadsEnded    = MustDate(2022, time.July, 18)
+)
+
+// The small-consignment exemption figures this build carries. Both exemptions
+// ended on smallLoadsEnded: Notification No. 04/2022-Central Tax (Rate) dated 13
+// July 2022, paragraph (A)(f), omitted clauses (b) and (c) of serial number 21.
+// https://gstcouncil.gov.in/sites/default/files/2024-05/04_2022-ctr-eng_1.pdf
+// They are kept for notes with an earlier date, and are not applied by default.
 const (
 	// ExemptSingleCarriageGrossDefault is the gross amount charged for the
 	// transportation of goods in a single carriage below which an exemption was
 	// historically available.
 	//
 	// Reference: Notification No. 12/2017-Central Tax (Rate) dated 28 June
-	// 2017, entry against serial number 21 — since amended. INDICATIVE and NOT
-	// APPLIED BY DEFAULT: check whether any such exemption is in force and
-	// available to you before switching it on.
+	// 2017, serial number 21, clause (b) — omitted from smallLoadsEnded.
 	ExemptSingleCarriageGrossDefault Paise = 150000 // ₹1,500.00
 
 	// ExemptSingleConsigneeGrossDefault is the equivalent figure where the
 	// goods for a single consignee are what is in question.
 	//
-	// Reference: as above, and subject to the same caution.
+	// Reference: as above, clause (c), and ended on the same day.
 	ExemptSingleConsigneeGrossDefault Paise = 75000 // ₹750.00
 
 	// ApplyConsignmentExemptionDefault is off. The tool does not apply an
@@ -139,6 +154,41 @@ func (r Rates) Normalise() Rates {
 		r.ExemptSingleCarriageGross = d.ExemptSingleCarriageGross
 	}
 	return r
+}
+
+// OutdatedFigure is a saved figure that is no longer the law, and the register's
+// figures with that one put right. Nothing is changed until the user takes it.
+type OutdatedFigure struct {
+	What   string `json:"what"`
+	Button string `json:"button"`
+	Rates  Rates  `json:"rates"`
+}
+
+// Outdated names the register's saved figures that are out of date.
+func (r Rates) Outdated() []OutdatedFigure {
+	r = r.Normalise()
+	out := []OutdatedFigure{}
+	if r.GTAForwardWithITC == RateGTAForwardWithITCBefore {
+		next := r
+		next.GTAForwardWithITC = RateGTAForwardWithITCDefault
+		out = append(out, OutdatedFigure{
+			What: fmt.Sprintf("This register's saved rate for forward charge with input tax credit is %s. It is out of date since %s: the rate is now %s. Notes dated before that day stay at %s.",
+				RateGTAForwardWithITCBefore, forwardWithITCFrom.Long(), RateGTAForwardWithITCDefault, RateGTAForwardWithITCBefore),
+			Button: fmt.Sprintf("Use %s from now on", RateGTAForwardWithITCDefault),
+			Rates:  next,
+		})
+	}
+	if r.ApplyConsignmentExemption {
+		next := r
+		next.ApplyConsignmentExemption = false
+		out = append(out, OutdatedFigure{
+			What: fmt.Sprintf("This register is set to apply the small-consignment exemption. That exemption ended on %s. The switch now has no effect on later notes.",
+				smallLoadsEnded.AddDays(-1).Long()),
+			Button: "Switch the exemption off",
+			Rates:  next,
+		})
+	}
+	return out
 }
 
 // Position is what the note says about the tax on this carriage.
@@ -224,7 +274,54 @@ type TaxStated struct {
 	// rate for this note alone — for a consignment carried under a rate that
 	// has since changed, or one the adviser says is different.
 	RateOverride Pct `json:"rateOverride"`
+	// Saved is the register's figure as it stood when this position was saved,
+	// so that a later change of rate cannot change a note already made. The
+	// store sets it; what the page sends is ignored.
+	Saved SavedTax `json:"saved,omitzero"`
 }
+
+// SavedTax is the register's rate, and whether the small-consignment exemption
+// was taken, for one note.
+type SavedTax struct {
+	Rate   Pct  `json:"rate"`
+	Exempt bool `json:"exempt"`
+}
+
+// FreshTax is what the register's figures give a note on the note's own date.
+func FreshTax(n Note, rates Rates) SavedTax {
+	rates = rates.Normalise()
+	out := savedTax(n, rates, rates.GTAForwardWithITC, rates.ApplyConsignmentExemption && smallLoadsInForce(n.Date))
+	if n.Tax.Position == PositionGTAForwardWithITC && !n.Date.IsZero() && n.Date.Before(forwardWithITCFrom) {
+		out.Rate = RateGTAForwardWithITCBefore
+	}
+	return out
+}
+
+// PublishedTax is what the versions before SavedTax was kept worked a note out
+// at: the register's figures, whatever the note's date.
+func PublishedTax(n Note, rates Rates) SavedTax {
+	rates = rates.Normalise()
+	return savedTax(n, rates, rates.GTAForwardWithITC, rates.ApplyConsignmentExemption)
+}
+
+func savedTax(n Note, rates Rates, withITC Pct, exemption bool) SavedTax {
+	var out SavedTax
+	switch n.Tax.Position {
+	case PositionRecipientReverseCharge:
+		out.Rate = rates.RecipientReverseCharge
+	case PositionGTAForwardNoITC:
+		out.Rate = rates.GTAForwardNoITC
+	case PositionGTAForwardWithITC:
+		out.Rate = withITC
+	default:
+		return out
+	}
+	gross := Total(n).GrossPaise
+	out.Exempt = exemption && gross > 0 && gross <= rates.ExemptSingleCarriageGross
+	return out
+}
+
+func smallLoadsInForce(d Date) bool { return !d.IsZero() && d.Before(smallLoadsEnded) }
 
 // Normalise trims the statement and fills in a position.
 func (t TaxStated) Normalise() TaxStated {
@@ -271,10 +368,15 @@ type TaxView struct {
 	// ExemptionConsidered is whether the small-consignment exemption figure was
 	// compared at all, and ExemptionWouldApply whether the gross fell under it.
 	// The figure is not applied unless the register was told to apply it.
-	ExemptionConsidered  bool   `json:"exemptionConsidered"`
-	ExemptionWouldApply  bool   `json:"exemptionWouldApply"`
-	ExemptionApplied     bool   `json:"exemptionApplied"`
-	ExemptionThreshold   Paise  `json:"exemptionThreshold"`
+	ExemptionConsidered bool  `json:"exemptionConsidered"`
+	ExemptionWouldApply bool  `json:"exemptionWouldApply"`
+	ExemptionApplied    bool  `json:"exemptionApplied"`
+	ExemptionThreshold  Paise `json:"exemptionThreshold"`
+	// Ended says which ended rule the figure rests on, or nothing.
+	Ended string `json:"ended"`
+	// Stale is whether the register's figures would now give this note
+	// something else than it was saved with.
+	Stale                bool   `json:"stale"`
 	RecipientRegistered  bool   `json:"recipientRegistered"`
 	RecipientGSTIN       string `json:"recipientGstin"`
 	RecipientDescription string `json:"recipientDescription"`
@@ -301,32 +403,40 @@ func TaxOn(n Note, rates Rates) TaxView {
 		ExemptionThreshold:   rates.ExemptSingleCarriageGross,
 	}
 
-	// The exemption figure is compared and reported, and applied only where the
-	// register was told to apply it.
-	if rates.ExemptSingleCarriageGross > 0 {
+	// A note keeps the figures it was saved with.
+	fresh := FreshTax(n, rates)
+	saved := n.Tax.Saved
+	if saved == (SavedTax{}) {
+		saved = fresh
+	}
+	out.Stale = saved.Exempt != fresh.Exempt || saved.Rate != fresh.Rate && n.Tax.RateOverride == 0
+
+	// The exemption figure is compared and reported for the dates it was in
+	// force, and applied only where the register was told to apply it.
+	out.ExemptionApplied = saved.Exempt
+	if out.ExemptionApplied || smallLoadsInForce(n.Date) {
 		out.ExemptionConsidered = true
-		out.ExemptionWouldApply = totals.GrossPaise > 0 && totals.GrossPaise <= rates.ExemptSingleCarriageGross
-		out.ExemptionApplied = rates.ApplyConsignmentExemption && out.ExemptionWouldApply
+		out.ExemptionWouldApply = out.ExemptionApplied || totals.GrossPaise > 0 && totals.GrossPaise <= rates.ExemptSingleCarriageGross
 	}
 
 	switch n.Tax.Position {
 	case PositionRecipientReverseCharge:
 		out.Settled = true
-		out.Rate, out.RateFrom = pickRate(rates.RecipientReverseCharge, n.Tax.RateOverride)
+		out.Rate, out.RateFrom = pickRate(saved.Rate, n.Tax.RateOverride)
 		out.PayableBy = "the recipient of the service, under reverse charge"
 		out.PayableByName = orRole(recipient.Name, recipientRole)
 		out.Endorsement = "TAX ON THIS CARRIAGE IS PAYABLE BY THE RECIPIENT OF THE SERVICE UNDER REVERSE CHARGE"
 
 	case PositionGTAForwardNoITC:
 		out.Settled = true
-		out.Rate, out.RateFrom = pickRate(rates.GTAForwardNoITC, n.Tax.RateOverride)
+		out.Rate, out.RateFrom = pickRate(saved.Rate, n.Tax.RateOverride)
 		out.PayableBy = "this agency, under forward charge, without input tax credit"
 		out.PayableByName = "the goods transport agency issuing this note"
 		out.Endorsement = "TAX ON THIS CARRIAGE IS PAYABLE BY THE GOODS TRANSPORT AGENCY UNDER FORWARD CHARGE"
 
 	case PositionGTAForwardWithITC:
 		out.Settled = true
-		out.Rate, out.RateFrom = pickRate(rates.GTAForwardWithITC, n.Tax.RateOverride)
+		out.Rate, out.RateFrom = pickRate(saved.Rate, n.Tax.RateOverride)
 		out.PayableBy = "this agency, under forward charge, with input tax credit"
 		out.PayableByName = "the goods transport agency issuing this note"
 		out.Endorsement = "TAX ON THIS CARRIAGE IS PAYABLE BY THE GOODS TRANSPORT AGENCY UNDER FORWARD CHARGE"
@@ -353,6 +463,17 @@ func TaxOn(n Note, rates Rates) TaxView {
 		} else {
 			out.Amount = out.Rate.Of(out.Base)
 		}
+	}
+
+	if out.Settled && saved.Rate != fresh.Rate && n.Tax.RateOverride == 0 {
+		out.RateFrom = "the one this note was saved with, not the register's rate now"
+	}
+
+	switch {
+	case out.ExemptionApplied && !n.Date.IsZero() && !smallLoadsInForce(n.Date):
+		out.Ended = fmt.Sprintf("No tax was worked out on this note because of the small-consignment exemption. That exemption ended on %s, before this note's date.", smallLoadsEnded.AddDays(-1).Long())
+	case out.Position == PositionGTAForwardWithITC && out.Rate == RateGTAForwardWithITCBefore && !n.Date.Before(forwardWithITCFrom) && !n.Date.IsZero():
+		out.Ended = fmt.Sprintf("This note is worked out at %s. For notes dated from %s the rate with input tax credit is %s.", RateGTAForwardWithITCBefore, forwardWithITCFrom.Long(), RateGTAForwardWithITCDefault)
 	}
 
 	out.Statement = taxStatement(out, n)
@@ -404,11 +525,17 @@ func taxCaveats(v TaxView, n Note, rates Rates) []string {
 		out = append(out, "Paying under forward charge is an election with conditions attached, including how and when it is made and whether input tax credit may be taken. Check that the election covers the period this note falls in.")
 	}
 	if v.ExemptionConsidered && v.ExemptionWouldApply && !v.ExemptionApplied {
-		out = append(out, fmt.Sprintf("The gross freight of ₹%s is at or below the exemption figure of ₹%s this build carries, but the register is not set to apply it, so no exemption has been taken. The entries that figure came from have been amended; check whether any exemption is in force and available to you before switching it on.",
-			v.Base.Format(), rates.ExemptSingleCarriageGross.Format()))
+		out = append(out, fmt.Sprintf("The gross freight of ₹%s is at or below the exemption figure of ₹%s this build carries, but the register is not set to apply it, so no exemption has been taken. That exemption ended on %s; a note dated before then may still have had it.",
+			v.Base.Format(), rates.ExemptSingleCarriageGross.Format(), smallLoadsEnded.AddDays(-1).Long()))
 	}
 	if v.ExemptionApplied {
 		out = append(out, "An exemption has been applied because the register was set to apply it. This tool has not checked that the exemption is in force or that it is available to you.")
+	}
+	if v.Ended != "" {
+		out = append(out, v.Ended)
+	}
+	if v.Stale {
+		out = append(out, "The register's figures have changed since this note was saved. The note keeps the figure it was saved with until you work the tax out again.")
 	}
 	if n.Tax.RateOverride > 0 {
 		out = append(out, fmt.Sprintf("This note uses a rate of %s entered on the note itself, not the register's figure.", n.Tax.RateOverride))
@@ -455,25 +582,33 @@ func Constants(rates Rates) []ConstantRef {
 		{
 			Name:      "RateGTAForwardWithITCDefault",
 			Value:     rates.GTAForwardWithITC.String(),
-			What:      "Rate applied where the agency has elected to pay the tax itself and takes input tax credit.",
-			Reference: "Notification No. 11/2017-Central Tax (Rate) dated 28 June 2017, as amended.",
+			What:      "Rate applied where the agency has elected to pay the tax itself and takes input tax credit, on notes dated from " + forwardWithITCFrom.Long() + ".",
+			Reference: "Notification No. 11/2017-Central Tax (Rate) dated 28 June 2017, as amended; GST Council FAQ, September 2025, question 60.",
 			Caution:   "Indicative and user-overridable. The election has conditions attached; confirm them.",
+			Applied:   true,
+		},
+		{
+			Name:      "RateGTAForwardWithITCBefore",
+			Value:     RateGTAForwardWithITCBefore.String(),
+			What:      "The same rate on notes dated up to " + forwardWithITCFrom.AddDays(-1).Long() + ".",
+			Reference: "Notification No. 11/2017-Central Tax (Rate) dated 28 June 2017, as it stood before " + forwardWithITCFrom.Long() + ".",
+			Caution:   "Used for earlier dates only. A rate entered on the note itself takes its place.",
 			Applied:   true,
 		},
 		{
 			Name:      "ExemptSingleCarriageGrossDefault",
 			Value:     "₹" + rates.ExemptSingleCarriageGross.Format(),
-			What:      "Gross amount charged for the transportation of goods in a single carriage below which an exemption was historically available.",
-			Reference: "Notification No. 12/2017-Central Tax (Rate) dated 28 June 2017, entry against serial number 21 — since amended.",
-			Caution:   "Indicative and NOT applied unless switched on. The entries this figure came from have been amended; check whether any such exemption is in force and available to you.",
+			What:      "Gross amount charged for the transportation of goods in a single carriage up to which carriage was exempt, on notes dated up to " + smallLoadsEnded.AddDays(-1).Long() + ".",
+			Reference: "Notification No. 12/2017-Central Tax (Rate) dated 28 June 2017, serial number 21, clause (b), omitted by Notification No. 04/2022-Central Tax (Rate) dated 13 July 2022.",
+			Caution:   "The exemption has ended. NOT applied unless switched on, and never to a note dated from " + smallLoadsEnded.Long() + ".",
 			Applied:   rates.ApplyConsignmentExemption,
 		},
 		{
 			Name:      "ExemptSingleConsigneeGrossDefault",
 			Value:     "₹" + ExemptSingleConsigneeGrossDefault.Format(),
 			What:      "The equivalent figure where the goods carried for a single consignee are what is in question.",
-			Reference: "Notification No. 12/2017-Central Tax (Rate) dated 28 June 2017, entry against serial number 21 — since amended.",
-			Caution:   "Carried for reference only. This build never applies it: a per-consignee test needs the whole carriage, and this register keeps one note at a time.",
+			Reference: "Notification No. 12/2017-Central Tax (Rate) dated 28 June 2017, serial number 21, clause (c), omitted from the same day.",
+			Caution:   "The exemption has ended. Carried for reference only. This build never applies it: a per-consignee test needs the whole carriage, and this register keeps one note at a time.",
 			Applied:   false,
 		},
 		{

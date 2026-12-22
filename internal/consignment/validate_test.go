@@ -352,6 +352,7 @@ func TestCheckFlagsAnAppliedExemption(t *testing.T) {
 	n := issuable()
 	n.Charges = Charges{Basis: BasisLumpsum, FreightOverridden: true, FreightOverridePaise: 1200 * PaisePerRupee}
 	n.Charges.AdvancePaise = 1200 * PaisePerRupee
+	n.Date = MustDate(2022, 7, 17)
 
 	rates := DefaultRates()
 	rates.ApplyConsignmentExemption = true

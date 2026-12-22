@@ -6,6 +6,9 @@ conventional copies, follows each consignment from booked to delivered, raises
 a proof of delivery from the delivery record, and audits the number series for
 gaps and reuse on every read.
 
+Part of **[Open MSME](https://sreenivas-sadhu-prabhakara.github.io/openmsme/)**, free
+open-source tools for micro and small businesses.
+
 ## What it does
 
 The bilty is the one document that must exist. It travels with the goods, it is
@@ -95,14 +98,31 @@ a change to the program.
 | --- | --- | --- |
 | `RateRecipientReverseChargeDefault` | 5.00% | Rate where the recipient accounts for the tax under reverse charge. Notification No. 13/2017-CT(R), read with 11/2017-CT(R), both as amended. |
 | `RateGTAForwardNoITCDefault` | 5.00% | Rate where the agency pays under forward charge without input tax credit. Notification No. 11/2017-CT(R), as amended. |
-| `RateGTAForwardWithITCDefault` | 12.00% | Rate where the agency pays under forward charge with input tax credit. Same reference. |
-| `ExemptSingleCarriageGrossDefault` | ₹1,500 — **not applied** | Small-consignment figure from the entry against serial number 21 of Notification No. 12/2017-CT(R), **since amended**. Off by default. |
-| `ExemptSingleConsigneeGrossDefault` | ₹750 — **never applied** | The per-consignee equivalent. Carried for reference only. |
+| `RateGTAForwardWithITCDefault` | 18.00% from 22 September 2025 | Rate where the agency pays under forward charge with input tax credit. Same reference, and [GST Council FAQ, September 2025, question 60](https://gstcouncil.gov.in/sites/default/files/2025-09/faq.pdf). |
+| `RateGTAForwardWithITCBefore` | 12.00% up to 21 September 2025 | The same rate on notes with an earlier date. |
+| `ExemptSingleCarriageGrossDefault` | ₹1,500 — **ended 17 July 2022** | Small-consignment figure from serial number 21(b) of Notification No. 12/2017-CT(R), omitted by [Notification No. 04/2022-CT(R)](https://gstcouncil.gov.in/sites/default/files/2024-05/04_2022-ctr-eng_1.pdf) dated 13 July 2022, paragraph (A)(f). Off by default, and never applied to a note dated from 18 July 2022. |
+| `ExemptSingleConsigneeGrossDefault` | ₹750 — **never applied** | The per-consignee equivalent, serial number 21(c), ended on the same day. Carried for reference only. |
 
 **All of these are indicative.** Confirm the current rates, categories and
 exemptions with the Central Board of Indirect Taxes and Customs or your own
 adviser before relying on any figure this tool prints. Notifications are amended,
 and this table states what this build assumes, not what is in force today.
+
+### Registers from before 22 December 2026
+
+Earlier versions of this tool used 12% whatever the date of the note, and could
+apply the small-consignment exemption to any note.
+
+- **Notes already in the register keep the tax they showed.** Each now stores the
+  figure it was saved with, so changing a rate no longer changes a note already
+  made. Changing its position, its date or its gross freight works it out again,
+  and so does the button *Work the tax out again*.
+- **A saved 12% is reported, not changed.** The top of the screen says it is out
+  of date since 22 September 2025, with one button that takes 18%. The same goes
+  for a register set to apply the small-consignment exemption.
+- **Notes that rest on a rule that had ended are named** at the top of the screen
+  and marked in their findings. An open one is not ready to issue until it is
+  worked out again.
 
 ## Install & run
 
@@ -153,6 +173,10 @@ and it is connected to nothing.** It cannot tell you whether a figure is *right*
 — a weight entered wrong once will be on all three copies, consistently. Check
 every figure against what was actually loaded, and the tax position with your own
 adviser, before the note leaves your hands.
+
+The rate is picked by the date on the note. Where the service, the invoice and
+the payment fall on both sides of a rate change, section 14 of the CGST Act can
+point to the other rate: enter that rate on the note itself.
 
 It generates no e-way bill, computes no liability beyond the indicative figure
 described above, does not price a trip, does not check a vehicle's documents, and

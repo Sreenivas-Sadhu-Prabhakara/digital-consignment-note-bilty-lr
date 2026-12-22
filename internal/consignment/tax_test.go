@@ -148,7 +148,7 @@ func TestTaxOnEachStatedPosition(t *testing.T) {
 		},
 		{
 			name: "the agency under forward charge, with credit", position: PositionGTAForwardWithITC,
-			wantRate: RateGTAForwardWithITCDefault, wantAmount: 125352,
+			wantRate: RateGTAForwardWithITCDefault, wantAmount: 188028,
 			wantInEndorsement: "FORWARD CHARGE",
 		},
 		{
@@ -246,23 +246,25 @@ func TestTaxRespondsToAChangedRegisterRate(t *testing.T) {
 	n.Tax = TaxStated{Position: PositionGTAForwardWithITC}
 
 	rates := DefaultRates()
-	rates.GTAForwardWithITC = 1800 // 18%
+	rates.GTAForwardWithITC = 2000 // 20%
 
 	got := TaxOn(n, rates)
-	if got.Rate != 1800 {
-		t.Errorf("rate = %s, want the register's changed 18%%", got.Rate)
+	if got.Rate != 2000 {
+		t.Errorf("rate = %s, want the register's changed 20%%", got.Rate)
 	}
 	if !strings.Contains(got.RateFrom, "register") {
 		t.Errorf("rate came from %q, want it to say the register", got.RateFrom)
 	}
-	if want := Paise(188028); got.Amount != want {
+	if want := Paise(208920); got.Amount != want {
 		t.Errorf("amount = ₹%s, want ₹%s", got.Amount.Format(), want.Format())
 	}
 }
 
 func TestTaxExemptionIsReportedButNotAppliedUnlessSwitchedOn(t *testing.T) {
 	// A small consignment: a gross of ₹1,200, under the ₹1,500 figure.
+	// On the last day the exemption was in force.
 	n := carried()
+	n.Date = MustDate(2022, 7, 17)
 	n.Goods = []Goods{{Description: "A small parcel", Packages: 1, ActualGrams: 20 * GramsPerKilogram}}
 	n.Charges = Charges{Basis: BasisLumpsum, FreightOverridden: true, FreightOverridePaise: 1200 * PaisePerRupee}
 	n.Tax = TaxStated{Position: PositionRecipientReverseCharge}
@@ -312,6 +314,7 @@ func TestTaxExemptionBoundary(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			n := carried()
+			n.Date = MustDate(2022, 7, 17)
 			n.Charges = Charges{Basis: BasisLumpsum, FreightOverridden: true, FreightOverridePaise: c.gross}
 			n.Tax = TaxStated{Position: PositionRecipientReverseCharge}
 
@@ -421,6 +424,7 @@ func TestConstantsCarryTheirReferences(t *testing.T) {
 		"RateRecipientReverseChargeDefault",
 		"RateGTAForwardNoITCDefault",
 		"RateGTAForwardWithITCDefault",
+		"RateGTAForwardWithITCBefore",
 		"ExemptSingleCarriageGrossDefault",
 	} {
 		if _, ok := byName[want]; !ok {
@@ -440,12 +444,12 @@ func TestConstantsCarryTheirReferences(t *testing.T) {
 
 func TestConstantsFollowTheRegisterRates(t *testing.T) {
 	rates := DefaultRates()
-	rates.GTAForwardWithITC = 1800
+	rates.GTAForwardWithITC = 2000
 	rates.ApplyConsignmentExemption = true
 
 	for _, c := range Constants(rates) {
-		if c.Name == "RateGTAForwardWithITCDefault" && c.Value != "18%" {
-			t.Errorf("the published value is %q, want the register's 18%%", c.Value)
+		if c.Name == "RateGTAForwardWithITCDefault" && c.Value != "20%" {
+			t.Errorf("the published value is %q, want the register's 20%%", c.Value)
 		}
 		if c.Name == "ExemptSingleCarriageGrossDefault" && !c.Applied {
 			t.Error("the exemption is published as not applied even though it is switched on")

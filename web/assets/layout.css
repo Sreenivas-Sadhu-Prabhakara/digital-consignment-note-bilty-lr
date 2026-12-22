@@ -182,3 +182,10 @@ details.actions > summary:hover { color: var(--ink); }
 .consts .c .r { color: var(--ink-3); font-size: .76rem; }
 .consts .c .caution { color: var(--warn); font-size: .76rem; margin-top: 4px; }
 .consts .c.unapplied { opacity: .8; }
+
+/* Saved figures that are out of date. */
+.lawnote { font-size: .9rem; color: var(--ink); background: var(--surface); }
+.lawnote p { margin: 0 0 10px; }
+.lawnote .btn { margin-bottom: 10px; }
+.lawnote > :last-child { margin-bottom: 0; }
+[hidden] { display: none !important; }

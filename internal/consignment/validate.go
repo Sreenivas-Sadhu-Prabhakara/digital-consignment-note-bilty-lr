@@ -278,7 +278,14 @@ func Check(n Note, rates Rates, carrier Carrier) Report {
 				fmt.Sprintf("The note says the tax is accounted for by the recipient under reverse charge, but no registration number is recorded for %s.", tax.RecipientDescription),
 				"Record the recipient's registration number. Whether the recipient falls in a specified category is the fact this position turns on.")
 		}
-		if tax.ExemptionApplied {
+		if tax.Ended != "" {
+			sev := SeverityBlocker
+			if !n.Status.Open() {
+				sev = SeverityCheck
+			}
+			add(sev, "tax.position", tax.Ended,
+				"Take the register's new figures, clear any rate entered on this note, then press \"Work the tax out again\". Print the copies again if they have gone out, and correct any tax invoice raised on this figure.")
+		} else if tax.ExemptionApplied {
 			add(SeverityCheck, "tax.position",
 				"An exemption has been applied to this note because the register is set to apply it.",
 				"This tool has not checked that the exemption is in force or available to you. Confirm it.")

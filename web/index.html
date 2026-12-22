@@ -45,6 +45,8 @@
         <span class="saving" id="saving" aria-live="polite"></span>
       </div>
 
+      <div class="note lawnote" id="law-note" role="status" hidden></div>
+
       <div class="note" id="no-script">This page is the interface to the tool running on your own machine, and it needs JavaScript to draw itself. Nothing it does leaves the machine.</div>
 
       <section class="audit" id="audit" aria-live="polite" hidden>
@@ -170,6 +172,7 @@
 
             <h2 class="spaced">Tax on the carriage</h2>
             <p class="liable" id="tax"></p>
+            <div class="btnrow" id="retax-row" hidden><button class="btn ghost" type="button" id="retax">Work the tax out again</button></div>
             <details class="assumptions">
               <summary>What travels with that figure</summary>
               <ul class="plain" id="tax-caveats"></ul>
@@ -363,17 +366,17 @@
               <div class="inp has-suf"><input type="text" id="t-fwd5" inputmode="decimal"><span class="suf">%</span></div>
             </div>
             <div class="field">
-              <label for="t-fwd12">Agency, forward charge, with credit</label>
+              <label for="t-fwd12">Agency, forward charge, with credit <span class="hint">notes dated from 22 September 2025; 12% is used before that</span></label>
               <div class="inp has-suf"><input type="text" id="t-fwd12" inputmode="decimal"><span class="suf">%</span></div>
             </div>
           </div>
           <div class="row2">
             <div class="field">
-              <label for="t-exempt">Small-consignment figure <span class="hint">&#8377; gross for a single carriage</span></label>
+              <label for="t-exempt">Small-consignment figure <span class="hint">&#8377; gross for a single carriage, notes dated up to 17 July 2022</span></label>
               <div class="inp has-pre"><span class="pre">&#8377;</span><input type="text" id="t-exempt" inputmode="decimal"></div>
             </div>
           </div>
-          <label class="check"><input type="checkbox" id="t-apply"> Apply the small-consignment figure as an exemption. <b>Off by default.</b> The entries that figure came from have been amended; check whether any such exemption is in force and available to you before switching it on.</label>
+          <label class="check"><input type="checkbox" id="t-apply"> Apply the small-consignment figure as an exemption. <b>Off by default, and only for notes dated up to 17 July 2022.</b> The exemption ended that day (Notification No. 04/2022-Central Tax (Rate)), so the switch does nothing on later notes.</label>
           <div class="btnrow">
             <button class="btn primary" type="button" id="save-rates">Save the figures</button>
             <button class="btn ghost" type="button" id="reset-rates">Back to the shipped figures</button>

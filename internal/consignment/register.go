@@ -45,6 +45,8 @@ type Row struct {
 	TaxPosition string `json:"taxPosition"`
 	TaxSettled  bool   `json:"taxSettled"`
 	TaxPaise    Paise  `json:"taxPaise"`
+	// TaxEnded is whether the tax rests on a rule that had ended by the note's date.
+	TaxEnded bool `json:"taxEnded"`
 
 	ExpectedOn  Date `json:"expectedOn"`
 	DeliveredOn Date `json:"deliveredOn"`
@@ -161,6 +163,7 @@ func NewRow(n Note, rates Rates, carrier Carrier, width int, today Date) Row {
 		TaxPosition: n.Tax.Position.Name(),
 		TaxSettled:  tax.Settled,
 		TaxPaise:    tax.Amount,
+		TaxEnded:    tax.Ended != "" && n.Status != StatusCancelled && n.Status != StatusVoid,
 
 		ExpectedOn:  n.ExpectedDelivery(),
 		DeliveredOn: n.Delivery.Date,

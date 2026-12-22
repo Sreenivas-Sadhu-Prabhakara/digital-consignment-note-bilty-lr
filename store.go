@@ -39,6 +39,10 @@ func (d fileData) normalise() fileData {
 
 	for i := range d.Notes {
 		d.Notes[i] = d.Notes[i].Normalise()
+		// A position with no saved figure yet takes the register's figure now.
+		if d.Notes[i].Tax.Saved == (consignment.SavedTax{}) {
+			d.Notes[i].Tax.Saved = consignment.FreshTax(d.Notes[i], d.Rates)
+		}
 	}
 
 	// One entry per series. Where a hand-edited file declares the same series
@@ -143,6 +147,13 @@ func openStore(path string) (*store, error) {
 	if loaded.Version > fileFormatVersion {
 		return nil, fmt.Errorf("%s was written by a newer version of this tool (format %d, this build reads %d)",
 			path, loaded.Version, fileFormatVersion)
+	}
+	// A file from before the saved figure was kept: each note keeps the tax that
+	// version showed.
+	for i, n := range loaded.Notes {
+		if n.Tax.Saved == (consignment.SavedTax{}) {
+			loaded.Notes[i].Tax.Saved = consignment.PublishedTax(n.Normalise(), loaded.Rates)
+		}
 	}
 	s.data = loaded.normalise()
 	return s, nil
@@ -337,12 +348,37 @@ func (s *store) putNote(next consignment.Note) (consignment.Note, error) {
 			// The status is moved by setStatus, which checks the move. Saving
 			// the form must not move it sideways.
 			next.Status = existing.Status
+			// The saved tax figure stays unless something it rests on changed.
+			next.Tax.Saved = existing.Tax.Saved
+			if next.Tax.Position != existing.Tax.Position || !next.Date.Equal(existing.Date) ||
+				consignment.Total(next).GrossPaise != consignment.Total(existing).GrossPaise {
+				next.Tax.Saved = consignment.FreshTax(next, d.Rates)
+			}
 			d.Notes[i] = next
 			return nil
 		}
 		return fmt.Errorf("there is no note numbered %s in this register", next.Number.Format(consignment.WidthOf(d.Books, next.Number.Series)))
 	})
 	return next, err
+}
+
+// reworkTax works one note's tax out again on the register's figures now.
+func (s *store) reworkTax(number consignment.Number) (consignment.Note, error) {
+	var out consignment.Note
+
+	err := s.change(func(d *fileData) error {
+		for i, existing := range d.Notes {
+			if existing.Number.Key() != number.Key() {
+				continue
+			}
+			existing.Tax.Saved = consignment.FreshTax(existing, d.Rates)
+			d.Notes[i] = existing
+			out = existing
+			return nil
+		}
+		return fmt.Errorf("there is no note numbered %s in this register", number.Format(consignment.WidthOf(d.Books, number.Series)))
+	})
+	return out, err
 }
 
 // setStatus moves a note along, or cancels it, checking what the new status

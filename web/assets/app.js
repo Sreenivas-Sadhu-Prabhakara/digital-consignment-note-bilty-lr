@@ -16,7 +16,7 @@
 
   var el = {};
   var IDS = [
-    "no-script", "saving",
+    "no-script", "saving", "law-note", "retax", "retax-row",
     "new-note", "load-sample", "clear-register",
     "audit", "audit-headline", "audit-breaks", "audit-table", "audit-body",
     "toggle-gaps", "gap-form", "gap-series", "gap-seq", "gap-date", "gap-reason", "gap-cancel",
@@ -157,8 +157,37 @@
     renderFilters();
     renderRegister();
     renderOffice();
+    renderLawNote();
     saving("saved");
     return data;
+  }
+
+  // Saved figures that are out of date, each with one button that takes the new
+  // one, and the notes whose tax rests on a rule that had ended.
+  function renderLawNote() {
+    var box = el["law-note"];
+    clear(box);
+    (state.outdated || []).forEach(function (o) {
+      box.appendChild(node("p", null, o.what + " Notes already made keep the tax they were saved with."));
+      var btn = node("button", "btn primary", o.button);
+      btn.type = "button";
+      btn.addEventListener("click", function () {
+        btn.disabled = true;
+        saving("saving the figures…");
+        request("PUT", "/api/rates", o.rates).then(takeState)
+          .then(function () { if (open) { return save().then(function () { return loadNote(open.number); }); } })
+          .catch(function (err) { btn.disabled = false; saving(""); say(el["rates-problem"], err.message); });
+      });
+      box.appendChild(btn);
+    });
+    var ended = (state.rows || []).filter(function (r) { return r.taxEnded; });
+    if (ended.length) {
+      box.appendChild(node("p", null, "Worked out on a rule that had ended by the note's date, and not changed: " +
+        ended.slice(0, 12).map(function (r) { return r.number; }).join(", ") +
+        (ended.length > 12 ? " and " + (ended.length - 12) + " more" : "") +
+        ". Open each one to see what is wrong and work it out again."));
+    }
+    box.hidden = !box.childNodes.length;
   }
 
   function reload() { return request("GET", "/api/state").then(takeState); }
@@ -817,6 +846,7 @@
     /* the tax position */
     clear(el.tax);
     el.tax.appendChild(document.createTextNode(open.tax.statement));
+    el["retax-row"].hidden = !open.tax.stale;
     clear(el["tax-caveats"]);
     (open.tax.caveats || []).forEach(function (text) {
       el["tax-caveats"].appendChild(node("li", null, text));
@@ -925,6 +955,7 @@
 
     clear(el.tax);
     el.tax.appendChild(document.createTextNode(open.tax.statement));
+    el["retax-row"].hidden = !open.tax.stale;
     clear(el["tax-caveats"]);
     (open.tax.caveats || []).forEach(function (text) {
       el["tax-caveats"].appendChild(node("li", null, text));
@@ -1006,42 +1037,7 @@
 
   /* ---- wiring -------------------------------------------------------- */
 
-  // The theme toggle. The kit's own copy of this lives with the explainer
-  // site; the embedded interface carries its own so that the binary needs one
-  // script per page and no more.
-  function themer() {
-    var root = document.documentElement;
-    var button = document.querySelector("[data-themer]");
-    if (!button) { return; }
-
-    function stored() { try { return localStorage.getItem("omsme-theme"); } catch (e) { return null; } }
-    function current() {
-      var set = root.getAttribute("data-theme");
-      if (set) { return set; }
-      return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
-    }
-    function paint() {
-      var dark = current() === "dark";
-      button.textContent = dark ? "\u2600 Light" : "\u263e Dark";
-      button.setAttribute("aria-label", dark ? "Switch to the light theme" : "Switch to the dark theme");
-    }
-
-    paint();
-    button.addEventListener("click", function () {
-      var next = current() === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      try { localStorage.setItem("omsme-theme", next); } catch (e) { /* a private window */ }
-      paint();
-    });
-    if (window.matchMedia) {
-      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
-        if (!stored()) { paint(); }
-      });
-    }
-  }
-
   function wire() {
-    themer();
     el["no-script"].hidden = true;
 
     el["new-note"].addEventListener("click", function () {
@@ -1163,6 +1159,13 @@
         startAt: Math.max(1, parseInt(el["b-start"].value, 10) || 1),
         seqWidth: Math.min(8, Math.max(1, parseInt(el["b-width"].value, 10) || 4))
       }).then(takeState).catch(function (err) { say(el["book-problem"], err.message); });
+    });
+
+    el.retax.addEventListener("click", function () {
+      save().then(function () {
+        saving("working the tax out again…");
+        return request("POST", "/api/note/tax?number=" + encodeURIComponent(open.number));
+      }).then(takeNote).catch(problem);
     });
 
     el["save-rates"].addEventListener("click", function () {
