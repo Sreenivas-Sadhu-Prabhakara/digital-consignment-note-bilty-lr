@@ -163,7 +163,7 @@
   }
 
   // Saved figures that are out of date, each with one button that takes the new
-  // one, and the notes whose tax rests on a rule that had ended.
+  // one, and the notes whose tax rests on a rule not in force on their date.
   function renderLawNote() {
     var box = el["law-note"];
     clear(box);
@@ -182,7 +182,7 @@
     });
     var ended = (state.rows || []).filter(function (r) { return r.taxEnded; });
     if (ended.length) {
-      box.appendChild(node("p", null, "Worked out on a rule that had ended by the note's date, and not changed: " +
+      box.appendChild(node("p", null, "Worked out on a rule that was not in force on the note's date, and not changed: " +
         ended.slice(0, 12).map(function (r) { return r.number; }).join(", ") +
         (ended.length > 12 ? " and " + (ended.length - 12) + " more" : "") +
         ". Open each one to see what is wrong and work it out again."));
@@ -222,14 +222,14 @@
     clear(el["audit-body"]);
     (audit.series || []).forEach(function (s) {
       var tr = node("tr");
-      tr.appendChild(node("td", null, s.label || s.series || "unlabelled"));
-      tr.appendChild(node("td", "num", s.first || "—"));
-      tr.appendChild(node("td", "num", s.last || "—"));
-      tr.appendChild(node("td", "num", s.span || 0));
-      tr.appendChild(node("td", "num", s.accounted || 0));
-      tr.appendChild(node("td", "num" + (s.missing ? " bad" : ""), s.missing || 0));
-      tr.appendChild(node("td", "num", s.next || 1));
-      tr.appendChild(node("td", null, s.verdict || ""));
+      [[s.label || s.series || "unlabelled"], [s.first || "—", "From", "num"], [s.last || "—", "To", "num"],
+        [s.span || 0, "In run", "num"], [s.accounted || 0, "Accounted", "num"],
+        [s.missing || 0, "Missing", "num" + (s.missing ? " bad" : "")], [s.next || 1, "Next", "num"], [s.verdict || ""]
+      ].forEach(function (c) {
+        var td = node("td", c[2] || null, c[0]);
+        if (c[1]) { td.dataset.label = c[1]; }
+        tr.appendChild(td);
+      });
       el["audit-body"].appendChild(tr);
     });
 
@@ -349,8 +349,13 @@
       if (row.goods) { route.appendChild(node("span", "sub", row.goods)); }
       tr.appendChild(route);
 
-      tr.appendChild(node("td", "num", row.packages || 0));
-      tr.appendChild(node("td", "num", row.weight || "—"));
+      function numCell(label, value) {
+        var td = node("td", "num", value);
+        td.dataset.label = label;
+        tr.appendChild(td);
+      }
+      numCell("Packages", row.packages || 0);
+      numCell("Weight", row.weight || "—");
 
       var terms = node("td", null, row.termsStamp.replace("FREIGHT ", ""));
       if (!row.taxSettled && row.status !== "void") {
@@ -358,8 +363,8 @@
       }
       tr.appendChild(terms);
 
-      tr.appendChild(node("td", "num", money(row.grossPaise)));
-      tr.appendChild(node("td", "num", row.outstandingPaise ? money(row.outstandingPaise) : "—"));
+      numCell("Gross ₹", money(row.grossPaise));
+      numCell("Owed ₹", row.outstandingPaise ? money(row.outstandingPaise) : "—");
 
       var status = node("td");
       status.appendChild(statusChip(row));

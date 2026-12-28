@@ -279,16 +279,18 @@ func Check(n Note, rates Rates, carrier Carrier) Report {
 				"Record the recipient's registration number. Whether the recipient falls in a specified category is the fact this position turns on.")
 		}
 		if tax.Ended != "" {
-			sev := SeverityBlocker
-			if !n.Status.Open() {
+			sev, fix := SeverityBlocker, "Take the new figures if the top of the page offers them, then press \"Work the tax out again\". Print the copies again if they have gone out, and correct any tax invoice raised on this figure."
+			if tax.EndedByHand {
+				fix = "Clear the rate entered on this note unless that is your case. Ask your adviser if you are not sure."
+			}
+			if tax.EndedByHand || !n.Status.Open() {
 				sev = SeverityCheck
 			}
-			add(sev, "tax.position", tax.Ended,
-				"Take the register's new figures, clear any rate entered on this note, then press \"Work the tax out again\". Print the copies again if they have gone out, and correct any tax invoice raised on this figure.")
+			add(sev, "tax.position", tax.Ended, fix)
 		} else if tax.ExemptionApplied {
 			add(SeverityCheck, "tax.position",
 				"An exemption has been applied to this note because the register is set to apply it.",
-				"This tool has not checked that the exemption is in force or available to you. Confirm it.")
+				"This tool has not checked that the exemption was available to you. Confirm it.")
 		}
 	}
 

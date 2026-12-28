@@ -51,8 +51,8 @@ func TestOpenStoreOnAnEmptyFile(t *testing.T) {
 	if err := os.WriteFile(path, []byte("   \n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := openStore(path); err != nil {
-		t.Errorf("openStore on an empty file: %v", err)
+	if _, err := openStore(path); err == nil || !strings.Contains(err.Error(), "backup") {
+		t.Errorf("a cut-off file must not open as a new register: %v", err)
 	}
 }
 

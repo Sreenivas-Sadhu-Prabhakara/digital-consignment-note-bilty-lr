@@ -189,3 +189,16 @@ details.actions > summary:hover { color: var(--ink); }
 .lawnote .btn { margin-bottom: 10px; }
 .lawnote > :last-child { margin-bottom: 0; }
 [hidden] { display: none !important; }
+
+/* On a phone each row of the register and the audit is a block, so the amounts,
+   the status and the Open button stay on the screen. */
+@media (max-width: 640px) {
+  .rows { min-width: 0; }
+  #register, #audit-table { display: block; }
+  #register thead, #audit-table thead { display: none; }
+  #register tbody, #register tr, #register td, #audit-table tbody, #audit-table tr, #audit-table td { display: block; }
+  #register tr, #audit-table tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  #register td, #audit-table td { border: 0; padding: 3px 0; }
+  #register td.num, #audit-table td.num { text-align: right; }
+  #register td[data-label]::before, #audit-table td[data-label]::before { content: attr(data-label); float: left; font-family: var(--sans); color: var(--ink-3); }
+}

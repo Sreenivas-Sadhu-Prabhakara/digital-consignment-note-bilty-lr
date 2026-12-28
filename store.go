@@ -137,7 +137,8 @@ func openStore(path string) (*store, error) {
 		return nil, fmt.Errorf("reading %s: %w", path, err)
 	}
 	if len(strings.TrimSpace(string(raw))) == 0 {
-		return s, nil
+		// An empty file is a cut-off one, not a new register. Opening it as new would hide the loss.
+		return nil, fmt.Errorf("the data file %s is empty: put your backup copy in its place, or delete the file to start a new register", path)
 	}
 
 	var loaded fileData

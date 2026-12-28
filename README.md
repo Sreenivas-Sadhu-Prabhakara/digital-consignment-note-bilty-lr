@@ -103,6 +103,19 @@ a change to the program.
 | `ExemptSingleCarriageGrossDefault` | ₹1,500 — **ended 17 July 2022** | Small-consignment figure from serial number 21(b) of Notification No. 12/2017-CT(R), omitted by [Notification No. 04/2022-CT(R)](https://gstcouncil.gov.in/sites/default/files/2024-05/04_2022-ctr-eng_1.pdf) dated 13 July 2022, paragraph (A)(f). Off by default, and never applied to a note dated from 18 July 2022. |
 | `ExemptSingleConsigneeGrossDefault` | ₹750 — **never applied** | The per-consignee equivalent, serial number 21(c), ended on the same day. Carried for reference only. |
 
+The tool does not work out who is exempt. Beside *No tax charged* it says which two
+reasons the law has taken away, by the date of the note:
+
+| Rule | From | What the screen says |
+| --- | --- | --- |
+| Small amounts of freight: Notification No. 04/2022-CT(R), as above | 18 July 2022 | A small amount is not a reason to charge no tax. |
+| Unregistered customers, serial number 21A of Notification No. 12/2017-CT(R): [Notification No. 07/2026-CT(R)](https://www.caalley.com/gst26/cgst-rate-notification-07.pdf) dated 27 October 2026, paragraph (a)(iii) | 1 November 2026 | Not a reason where the goods were sold through an e-commerce operator. The agency then pays under forward charge, [as one practitioner's note reads it](https://a2ztaxcorp.net/?p=41047): choose that position. |
+
+A delivery service for goods sold through an e-commerce operator that is not carriage
+under a consignment note has its own rate, 5% without credit
+([Notification No. 06/2026-CT(R)](https://www.caalley.com/gst26/cgst-rate-notification-06.pdf)).
+This tool is not for that work.
+
 **All of these are indicative.** Confirm the current rates, categories and
 exemptions with the Central Board of Indirect Taxes and Customs or your own
 adviser before relying on any figure this tool prints. Notifications are amended,
@@ -120,9 +133,11 @@ apply the small-consignment exemption to any note.
 - **A saved 12% is reported, not changed.** The top of the screen says it is out
   of date since 22 September 2025, with one button that takes 18%. The same goes
   for a register set to apply the small-consignment exemption.
-- **Notes that rest on a rule that had ended are named** at the top of the screen
-  and marked in their findings. An open one is not ready to issue until it is
-  worked out again.
+- **Notes that rest on a rule not in force on their date are named** at the top of
+  the screen and marked in their findings. An open one is not ready to issue until
+  it is worked out again, and its printed copies say *NOT READY TO ISSUE* with the
+  reason. This includes notes dated up to 21 September 2025 that show
+  18%, because the owner had typed that rate into an earlier version.
 
 ## Install & run
 
@@ -175,8 +190,10 @@ every figure against what was actually loaded, and the tax position with your ow
 adviser, before the note leaves your hands.
 
 The rate is picked by the date on the note. Where the service, the invoice and
-the payment fall on both sides of a rate change, section 14 of the CGST Act can
-point to the other rate: enter that rate on the note itself.
+the payment fall on both sides of a rate change,
+[section 14 of the CGST Act](https://www.advocatekhoj.com/library/bareacts/centralgstact/14.php)
+can point to the other rate: enter that rate on the note itself. The tool then asks
+you to confirm it, and does not hold the note back.
 
 It generates no e-way bill, computes no liability beyond the indicative figure
 described above, does not price a trip, does not check a vehicle's documents, and

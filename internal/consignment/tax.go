@@ -75,10 +75,15 @@ const (
 )
 
 // forwardWithITCFrom is the first day of RateGTAForwardWithITCDefault, and
-// smallLoadsEnded the first day without the small-consignment exemptions.
+// smallLoadsEnded the first day without the small-consignment exemptions. From
+// ecoGoodsTaxedFrom the exemption for unregistered customers (serial number 21A)
+// does not cover goods sold through an e-commerce operator: Notification No.
+// 07/2026-Central Tax (Rate) dated 27 October 2026, paragraph (a)(iii).
+// https://www.caalley.com/gst26/cgst-rate-notification-07.pdf
 var (
 	forwardWithITCFrom = MustDate(2025, time.September, 22)
 	smallLoadsEnded    = MustDate(2022, time.July, 18)
+	ecoGoodsTaxedFrom  = MustDate(2026, time.November, 1)
 )
 
 // The small-consignment exemption figures this build carries. Both exemptions
@@ -372,8 +377,11 @@ type TaxView struct {
 	ExemptionWouldApply bool  `json:"exemptionWouldApply"`
 	ExemptionApplied    bool  `json:"exemptionApplied"`
 	ExemptionThreshold  Paise `json:"exemptionThreshold"`
-	// Ended says which ended rule the figure rests on, or nothing.
-	Ended string `json:"ended"`
+	// Ended says which rule the figure rests on that was not in force on the
+	// note's date, or nothing. EndedByHand is whether that is a rate entered on
+	// the note itself, which section 14 of the CGST Act can make right.
+	Ended       string `json:"ended"`
+	EndedByHand bool   `json:"endedByHand"`
 	// Stale is whether the register's figures would now give this note
 	// something else than it was saved with.
 	Stale                bool   `json:"stale"`
@@ -465,15 +473,31 @@ func TaxOn(n Note, rates Rates) TaxView {
 		}
 	}
 
-	if out.Settled && saved.Rate != fresh.Rate && n.Tax.RateOverride == 0 {
-		out.RateFrom = "the one this note was saved with, not the register's rate now"
+	withCredit := out.Position == PositionGTAForwardWithITC && !n.Date.IsZero()
+	early := n.Date.Before(forwardWithITCFrom)
+	switch {
+	case !out.Settled || n.Tax.RateOverride > 0:
+	case saved.Rate != fresh.Rate:
+		out.RateFrom = "the one this note was saved with, not the one for its date now"
+	case withCredit && early:
+		out.RateFrom = "the one for notes dated up to " + forwardWithITCFrom.AddDays(-1).Long()
+	case withCredit && out.Rate == RateGTAForwardWithITCDefault:
+		out.RateFrom = "the register's rate for notes dated from " + forwardWithITCFrom.Long()
 	}
 
 	switch {
 	case out.ExemptionApplied && !n.Date.IsZero() && !smallLoadsInForce(n.Date):
 		out.Ended = fmt.Sprintf("No tax was worked out on this note because of the small-consignment exemption. That exemption ended on %s, before this note's date.", smallLoadsEnded.AddDays(-1).Long())
-	case out.Position == PositionGTAForwardWithITC && out.Rate == RateGTAForwardWithITCBefore && !n.Date.Before(forwardWithITCFrom) && !n.Date.IsZero():
+	case withCredit && !early && out.Rate == RateGTAForwardWithITCBefore:
 		out.Ended = fmt.Sprintf("This note is worked out at %s. For notes dated from %s the rate with input tax credit is %s.", RateGTAForwardWithITCBefore, forwardWithITCFrom.Long(), RateGTAForwardWithITCDefault)
+		if out.EndedByHand = n.Tax.RateOverride > 0; out.EndedByHand {
+			out.Ended += " The older rate holds only where the invoice and the payment both came before that day (section 14, CGST Act)."
+		}
+	case withCredit && early && out.Rate == RateGTAForwardWithITCDefault:
+		out.Ended = fmt.Sprintf("This note is worked out at %s. That rate began on %s; for notes dated before that day the rate with input tax credit is %s.", RateGTAForwardWithITCDefault, forwardWithITCFrom.Long(), RateGTAForwardWithITCBefore)
+		if out.EndedByHand = n.Tax.RateOverride > 0; out.EndedByHand {
+			out.Ended += " The newer rate holds only where the invoice and the payment both came on or after that day (section 14, CGST Act)."
+		}
 	}
 
 	out.Statement = taxStatement(out, n)
@@ -490,15 +514,26 @@ func pickRate(registerRate, override Pct) (Pct, string) {
 }
 
 func taxStatement(v TaxView, n Note) string {
+	// Two reasons for charging no tax that the law has taken away.
+	noLonger := ""
+	if !n.Date.IsZero() && !n.Date.Before(smallLoadsEnded) {
+		noLonger = fmt.Sprintf(" A small amount of freight is not a reason: that exemption ended on %s.", smallLoadsEnded.AddDays(-1).Long())
+	}
+	if !n.Date.IsZero() && !n.Date.Before(ecoGoodsTaxedFrom) {
+		noLonger += fmt.Sprintf(" Nor is an unregistered customer, where the goods were sold through an e-commerce operator: that freight is taxed from %s (Notification No. 07/2026-Central Tax (Rate)).", ecoGoodsTaxedFrom.Long())
+	}
+
 	switch {
 	case !v.Settled:
 		return "The tax position on this carriage has not been stated. Whether the tax falls on the recipient under reverse charge or on this agency under forward charge depends on the election this agency has made and on the status of the recipient of the service, and this tool will not decide either. Choose a position, or the note will print that none was stated."
 	case v.Position == PositionNoTaxCharged && n.Tax.Reason == "":
-		return "This note says no tax is charged, with no reason given. State the reason: it is the reason, and not the note, that will have to stand up."
+		return "This note says no tax is charged, with no reason given. State the reason: it is the reason, and not the note, that will have to stand up." + noLonger
 	case v.Position == PositionNoTaxCharged:
-		return fmt.Sprintf("No tax is charged on this note: %s. The reason is recorded as entered and has not been checked against anything.", n.Tax.Reason)
+		return fmt.Sprintf("No tax is charged on this note: %s. The reason is recorded as entered and has not been checked against anything.", n.Tax.Reason) + noLonger
+	case v.ExemptionApplied && v.Ended != "":
+		return v.Ended
 	case v.ExemptionApplied:
-		return fmt.Sprintf("The gross freight of ₹%s is at or below the exemption figure of ₹%s this register carries, and the register has been set to apply it, so no tax is worked out. Whether any such exemption is in force and available to you is for you to confirm.",
+		return fmt.Sprintf("The gross freight of ₹%s is at or below the exemption figure of ₹%s this register carries, and the note was saved with that exemption applied, so no tax is worked out. The exemption was in force on this note's date; whether it was available to you is for you to confirm.",
 			v.Base.Format(), v.ExemptionThreshold.Format())
 	case v.Amount == 0 && v.Base == 0:
 		return "There is no freight on this note yet, so there is nothing for a rate to apply to."
@@ -528,13 +563,12 @@ func taxCaveats(v TaxView, n Note, rates Rates) []string {
 		out = append(out, fmt.Sprintf("The gross freight of ₹%s is at or below the exemption figure of ₹%s this build carries, but the register is not set to apply it, so no exemption has been taken. That exemption ended on %s; a note dated before then may still have had it.",
 			v.Base.Format(), rates.ExemptSingleCarriageGross.Format(), smallLoadsEnded.AddDays(-1).Long()))
 	}
-	if v.ExemptionApplied {
-		out = append(out, "An exemption has been applied because the register was set to apply it. This tool has not checked that the exemption is in force or that it is available to you.")
-	}
 	if v.Ended != "" {
 		out = append(out, v.Ended)
+	} else if v.ExemptionApplied {
+		out = append(out, "An exemption has been applied because the register was set to apply it. This tool has not checked that the exemption was available to you.")
 	}
-	if v.Stale {
+	if v.Stale && v.Ended == "" {
 		out = append(out, "The register's figures have changed since this note was saved. The note keeps the figure it was saved with until you work the tax out again.")
 	}
 	if n.Tax.RateOverride > 0 {

@@ -538,6 +538,10 @@ func copyNotes(kind CopyKind, n Note, totals Totals, liability Liability, tax Ta
 	if !tax.Settled {
 		out = append(out, "No tax position has been stated on this note. Whether the tax on this carriage is accounted for by the recipient under reverse charge or by the agency under forward charge has not been settled here.")
 	}
+	// The screen names this; a copy that goes out must carry it too.
+	if tax.Ended != "" && !tax.EndedByHand && n.Status != StatusCancelled && n.Status != StatusVoid {
+		out = append(out, "NOT READY TO ISSUE: "+tax.Ended)
+	}
 	if n.EWayBillNumber == "" {
 		out = append(out, "No e-way bill number is recorded on this note. The e-way bill is a separate document raised on the government portal and is not produced here.")
 	}

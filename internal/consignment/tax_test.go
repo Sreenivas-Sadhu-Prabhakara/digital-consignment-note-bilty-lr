@@ -295,7 +295,7 @@ func TestTaxExemptionIsReportedButNotAppliedUnlessSwitchedOn(t *testing.T) {
 	if on.Amount != 0 {
 		t.Errorf("amount = ₹%s, want nothing once the exemption applies", on.Amount.Format())
 	}
-	if !strings.Contains(strings.Join(on.Caveats, "\n"), "has not checked that the exemption is in force") {
+	if !strings.Contains(strings.Join(on.Caveats, "\n"), "has not checked that the exemption was available") {
 		t.Error("an applied exemption came back without the caution that the tool has not checked it")
 	}
 }
